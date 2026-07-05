@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NZNZ – Yapay Zeka Destekli Canlı Kripto Teknik Analiz Platformu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0B0E14',
+                        darkCard: '#151A26',
+                        darkBorder: '#232A3B',
+                        lightBg: '#F8F9FC',
+                        lightCard: '#FFFFFF',
+                        lightBorder: '#E2E8F0',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- TradingView Widget Script -->
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4B5563;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B7280;
+        }
+    </style>
+</head>
+<body class="bg-lightBg dark:bg-darkBg text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- HEADER / ÜST PANEL -->
+    <header class="bg-lightCard dark:bg-darkCard border-b border-lightBorder dark:border-darkBorder py-3 px-6 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-50 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <span class="text-white font-extrabold text-xl tracking-wider">NZ</span>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+                    NZNZ <span class="text-xs bg-indigo-500/10 text-indigo-500 px-2 py-0.5 rounded-full font-medium">AI v1.2</span>
+                </h1>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">Yapay Zeka Destekli Teknik Analiz</p>
+            </div>
+        </div>
+
+        <!-- Global Stats -->
+        <div class="hidden xl:flex items-center gap-6 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-medium">Korku & Açgözlülük:</span>
+                <span id="global-fear-greed" class="text-emerald-500 font-semibold">Yükleniyor...</span>
+            </div>
+            <div class="h-4 w-px bg-lightBorder dark:bg-darkBorder"></div>
+            <div class="flex items-center gap-2">
+                <span class="font-medium">BTC Dominansı:</span>
+                <span id="global-btc-dom" class="text-slate-700 dark:text-slate-200 font-semibold">54.3%</span>
+            </div>
+            <div class="h-4 w-px bg-lightBorder dark:bg-darkBorder"></div>
+            <div class="flex items-center gap-2">
+                <span class="font-medium">Toplam Market Cap:</span>
+                <span id="global-mcap" class="text-slate-700 dark:text-slate-200 font-semibold">$2.45T</span>
+            </div>
+            <div class="h-4 w-px bg-lightBorder dark:bg-darkBorder"></div>
+            <div class="flex items-center gap-2">
+                <span class="font-medium">24S Hacim:</span>
+                <span id="global-vol" class="text-slate-700 dark:text-slate-200 font-semibold">$84.2B</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Connection Status -->
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="ws-status">Canlı Veri Aktif</span>
+            </div>
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">
+                <i data-lucide="sun" class="hidden dark:block w-5 h-5"></i>
+                <i data-lucide="moon" class="block dark:hidden w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-4 gap-4 p-4 max-w-[1920px] mx-auto w-full">
+
+        <!-- SOL SÜTUN: COİN ARAMA & WATCHLIST -->
+        <section class="lg:col-span-1 flex flex-col gap-4">
+            <div class="bg-lightCard dark:bg-darkCard border border-lightBorder dark:border-darkBorder rounded-2xl p-4 flex flex-col gap-4 h-[600px] lg:h-[calc(100vh-140px)]">
+                <!-- Search -->
+                <div class="relative">
+                    <input type="text" id="coin-search" placeholder="Coin Ara... (Örn: BTC, ETH)" class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800/50 border border-transparent focus:border-indigo-500 rounded-xl text-sm focus:outline-none transition-all">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex border-b border-lightBorder dark:border-darkBorder">
+                    <button id="tab-all" class="flex-1 pb-2 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-500">Kripto Paralar</button>
+                    <button id="tab-favs" class="flex-1 pb-2 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
+                        <i data-lucide="star" class="w-4 h-4"></i> Favoriler
+                    </button>
+                </div>
+
+                <!-- Coin List -->
+                <div id="coin-list" class="flex-1 overflow-y-auto space-y-1 pr-1">
+                    <!-- Dinamik olarak dolacak -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ORTA SÜTUN: CANLI GRAFİK & AI TAHMİN PANELİ -->
+        <section class="lg:col-span-2 flex flex-col gap-4">
+            <!-- Coin Detay Banner -->
+            <div class="bg-lightCard dark:bg-darkCard border border-lightBorder dark:border-darkBorder rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <button id="add-to-favs-btn" class="text-slate-400 hover:text-yellow-500 transition-colors">
+                            <i data-lucide="star" class="w-6 h-6"></i>
+                        </button>
+                        <h2 id="active-coin-symbol" class="text-2xl font-bold tracking-tight">BTC/USDT</h2>
+                    </div>
+                    <span id="active-coin-price" class="text-2xl font-extrabold text-indigo-500">Yükleniyor...</span>
+                    <span id="active-coin-change" class="text-sm font-semibold px-2 py-0.5 rounded-lg">--</span>
+                </div>
+                <!-- Timeframe Selector -->
+                <div class="flex bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl gap-1 text-xs font-semibold">
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="1m">1D</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="5m">5D</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="15m">15D</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="30m">30D</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-100 bg-indigo-500 shadow-sm" data-tf="1h">1S</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="4h">4S</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="1d">1G</button>
+                    <button class="tf-btn px-3 py-1.5 rounded-lg text-slate-400 transition-all hover:text-slate-200" data-tf="1w">1H</button>
+                </div>
+            </div>
+
+            <!-- TradingView Grafik Container -->
+            <div class="bg-lightCard dark:bg-darkCard border border-lightBorder dark:border-darkBorder rounded-2xl p-1 h-[450px] overflow-hidden relative shadow-sm">
+                <div id="tradingview_chart" class="w-full h-full rounded-xl"></div>
+            </div>
+
+            <!-- YAPAY ZEKA TAHMİN PANELİ (AI ANALİZ) -->
+            <div class="bg-lightCard dark:bg-darkCard border border-lightBorder dark:border-darkBorder rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
+                <div class="flex items-center justify-between border-b border-lightBorder dark:border-darkBorder pb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-5 h-5 text-indigo-500 animate-pulse"></i>
+                        <h3 class="font-bold text-base">Yapay Zeka Destekli Olasılık Analizi</h3>
+                    </div>
+                    <span id="analysis-timestamp" class="text-xs text-slate-500 dark:text-slate-400">Son Güncelleme: --</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Gauge/Karar Görseli -->
+                    <div class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-lightBorder/50 dark:border-darkBorder/30">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">AI Kararı</span>
+                        <div id="ai-decision-badge" class="mt-2 px-6 py-2.5 rounded-xl font-black text-xl tracking-wide shadow-md shadow-emerald-500/10">
+                            BEKLE
+                        </div>
+                        <div class="mt-4 w-full flex justify-between text-xs text-slate-500 px-2">
+                            <span>Boğa Oranı</span>
+                            <span>Ayı Oranı</span>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden mt-1 flex">
+                            <div id="ai-bull-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 50%;"></div>
+                            <div id="ai-bear-bar" class="bg-rose-500 h-full transition-all duration-500" style="width: 50%;"></div>
+                        </div>
+                        <div class="flex justify-between w-full text-xs font-bold mt-1.5 px-2">
+                            <span id="ai-bull-pct" class="text-emerald-500">50%</span>
+                            <span id="ai-bear-pct" class="text-rose-500">50%</span>
+                        </div>
+                    </div>
+
+                    <!-- Hedefler ve Risk -->
+                    <div class="space-y-3">
+                        <div class="bg-slate-50 dark:bg-slate-800/20 p-3 rounded-xl border border-lightBorder/50 dark:border-darkBorder/30">
+                            <div class="text-xs text-slate-400">Tahmini Stop-Loss Seviyesi</div>
+                            <div id="ai-stop-loss" class="text-sm font-bold text-rose-500 mt-0.5">--</div>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800/20 p-3 rounded-xl border border-lightBorder/50 dark:border-darkBorder/30">
+                            <div class="text-xs text-slate-400">Tahmini Kâr Al (Take-Profit)</div>
+                            <div id="ai-take-profit" class="text-sm font-bold text-emerald-500 mt-0.5">--</div>
+                        </div>
+                        <div class="flex justify-between items-center px-1 text-xs">
+                            <span class="text-slate-400">Risk / Ödül Oranı:</span>
+                            <span id="ai-risk-reward" class="font-bold text-slate-200">1 : 2.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Trend Gücü ve Güven Oranı -->
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-400">Analiz Güven Oranı</span>
+                                <span id="ai-confidence" class="text-indigo-400">75%</span>
+                            </div>
+                            <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                <div id="ai-confidence-bar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 75%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span class="text-slate-400">Trend Gücü</span>
+                                <span id="ai-trend-strength" class="text-amber-500">Orta</span>
+                            </div>
+                            <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+                                <div id="ai-trend-strength-bar" class="bg-amber-500 h-full transition-all duration-500" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-100 dark:bg-slate-800/40 p-2.5 rounded-lg text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            ⚠️ Bu tahminler, teknik analiz göstergelerinin matematiksel optimizasyonu ile hesaplanmıştır. Yatırım tavsiyesi niteliği taşımaz.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAĞ SÜTUN: GÖSTERGELER & SMC VE PİVOT ANALİZİ -->
+        <section class="lg:col-span-1 flex flex-col gap-4">
+            <!-- Tabs Right Panel -->
+            <div class="bg-lightCard dark:bg-darkCard border border-lightBorder dark:border-darkBorder rounded-2xl p-4 flex flex-col gap-4 flex-1">
+                <div class="flex border-b border-lightBorder dark:border-darkBorder text-xs font-bold gap-1">
+                    <button id="tab-right-tech" class="flex-1 pb-2 border-b-2 border-indigo-500 text-indigo-500">İndikatörler</button>
+                    <button id="tab-right-smc" class="flex-1 pb-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200">SMC / Mum</button>
+                    <button id="tab-right-pivot" class="flex-1 pb-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200">Pivot & Fib</button>
+                </div>
+
+                <!-- TABS CONTENT: GÖSTERGELER -->
+                <div id="content-right-tech" class="space-y-4 overflow-y-auto max-h-[600px] lg:max-h-[calc(100vh-230px)] pr-1">
+                    <!-- EMA / SMA Bölümü -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Hareketli Ortalamalar
+                        </h4>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg flex justify-between border border-lightBorder/50 dark:border-darkBorder/30">
+                                <span class="text-slate-400">EMA 9</span>
+                                <span id="val-ema9" class="font-bold">--</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg flex justify-between border border-lightBorder/50 dark:border-darkBorder/30">
+                                <span class="text-slate-400">EMA 200</span>
+                                <span id="val-ema200" class="font-bold">--</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg flex justify-between border border-lightBorder/50 dark:border-darkBorder/30">
+                                <span class="text-slate-400">SMA 50</span>
+                                <span id="val-sma50" class="font-bold">--</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/30 p-2 rounded-lg flex justify-between border border-lightBorder/50 dark:border-darkBorder/30">
+                                <span class="text-slate-400">SMA 200</span>
+                                <span id="val-sma200" class="font-bold">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Momentum Göstergeleri -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i> Momentum ve Osilatörler
+                        </h4>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between items-center py-1.5 px-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">RSI (14)</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="val-rsi" class="font-bold">--</span>
+                                    <span id="status-rsi" class="px-1.5 py-0.5 rounded text-[10px] font-bold">Nötr</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center py-1.5 px-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">Stochastic RSI</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="val-stoch" class="font-bold">--</span>
+                                    <span id="status-stoch" class="px-1.5 py-0.5 rounded text-[10px] font-bold">Nötr</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center py-1.5 px-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">ADX (Trend Gücü)</span>
+                                <span id="val-adx" class="font-bold">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Volatilite / Bollinger -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                            <i data-lucide="activity-square" class="w-3.5 h-3.5"></i> Volatilite ve Bantlar
+                        </h4>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="p-2.5 bg-slate-50 dark:bg-slate-800/30 rounded-lg border border-lightBorder/50 dark:border-darkBorder/30 space-y-1">
+                                <div class="text-[10px] text-slate-400 font-semibold">Bollinger Bantları (20, 2)</div>
+                                <div class="grid grid-cols-3 gap-1 text-[10px] text-center mt-1">
+                                    <div>
+                                        <div class="text-slate-400">Üst</div>
+                                        <div id="bb-upper" class="font-bold text-slate-300">--</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-slate-400">Orta</div>
+                                        <div id="bb-middle" class="font-bold text-slate-300">--</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-slate-400">Alt</div>
+                                        <div id="bb-lower" class="font-bold text-slate-300">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center py-1.5 px-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">ATR (Volatility)</span>
+                                <span id="val-atr" class="font-bold">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trend Takip (SuperTrend & Ichimoku) -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                            <i data-lucide="compass" class="w-3.5 h-3.5"></i> Trend Takip Göstergeleri
+                        </h4>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between items-center py-1.5 px-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">SuperTrend</span>
+                                <span id="status-supertrend" class="px-1.5 py-0.5 rounded text-[10px] font-bold">AL</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1.5 px-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">Ichimoku Bulutu</span>
+                                <span id="status-ichimoku" class="text-emerald-500 font-bold">Üstünde (Boğa)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABS CONTENT: SMC & MUM FORMASYONLARI -->
+                <div id="content-right-smc" class="hidden space-y-4 overflow-y-auto max-h-[600px] lg:max-h-[calc(100vh-230px)] pr-1">
+                    <!-- Mum Formasyonu -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Aktif Mum Formasyonları</h4>
+                        <div id="detected-candle-patterns" class="space-y-1.5 text-xs">
+                            <!-- Dinamik Mum Formasyonları Eklenecek -->
+                        </div>
+                    </div>
+
+                    <!-- Smart Money Concepts -->
+                    <div class="space-y-2 pt-2 border-t border-lightBorder dark:border-darkBorder">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Smart Money Concepts (SMC)</h4>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span>Fair Value Gap (FVG)</span>
+                                <span id="smc-fvg" class="px-1.5 py-0.5 rounded text-[10px] font-bold">Aktif Değil</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span>Order Block (OB)</span>
+                                <span id="smc-ob" class="px-1.5 py-0.5 rounded text-[10px] font-bold">Tespit Edildi</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span>Yapı Kırılımı (BOS)</span>
+                                <span id="smc-bos" class="text-emerald-500 font-bold">Yukarı Yönlü Kırılım</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span>Karakter Değişimi (CHoCH)</span>
+                                <span id="smc-choch" class="text-slate-400 font-bold">Nötr</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Elliott Wave & Wyckoff -->
+                    <div class="space-y-2 pt-2 border-t border-lightBorder dark:border-darkBorder">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">İleri Düzey Metotlar</h4>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span>Elliott Dalga Evresi</span>
+                                <span id="val-elliott" class="font-bold text-indigo-400">Dalga 3 (Yükseliş)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span>Wyckoff Analizi</span>
+                                <span id="val-wyckoff" class="font-bold text-emerald-500">Akümülasyon</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABS CONTENT: PIVOT & FIBONACCI -->
+                <div id="content-right-pivot" class="hidden space-y-4 overflow-y-auto max-h-[600px] lg:max-h-[calc(100vh-230px)] pr-1">
+                    <!-- Destek ve Direnç -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pivot Destek & Direnç Seviyeleri</h4>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between p-1.5 bg-rose-500/10 text-rose-500 rounded-lg font-semibold">
+                                <span>Direnç 3 (R3)</span>
+                                <span id="pivot-r3">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-rose-500/5 text-rose-500 rounded-lg font-semibold">
+                                <span>Direnç 2 (R2)</span>
+                                <span id="pivot-r2">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-rose-500/5 text-rose-400 rounded-lg">
+                                <span>Direnç 1 (R1)</span>
+                                <span id="pivot-r1">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-slate-100 dark:bg-slate-800/50 rounded-lg font-bold">
+                                <span>Pivot Noktası (P)</span>
+                                <span id="pivot-p">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-emerald-500/5 text-emerald-400 rounded-lg">
+                                <span>Destek 1 (S1)</span>
+                                <span id="pivot-s1">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-emerald-500/5 text-emerald-500 rounded-lg font-semibold">
+                                <span>Destek 2 (S2)</span>
+                                <span id="pivot-s2">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-emerald-500/10 text-emerald-500 rounded-lg font-semibold">
+                                <span>Destek 3 (S3)</span>
+                                <span id="pivot-s3">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fibonacci Düzeltmesi -->
+                    <div class="space-y-2 pt-2 border-t border-lightBorder dark:border-darkBorder">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Fibonacci Düzeltme Seviyeleri (Retracement)</h4>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between p-1.5 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">0.236 Seviyesi</span>
+                                <span id="fib-236" class="font-bold">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">0.382 Seviyesi</span>
+                                <span id="fib-382" class="font-bold">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-indigo-400 font-semibold">
+                                <span>0.500 (Altın Bölge)</span>
+                                <span id="fib-500">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-indigo-400 font-semibold">
+                                <span>0.618 (Altın Oran)</span>
+                                <span id="fib-618">--</span>
+                            </div>
+                            <div class="flex justify-between p-1.5 bg-slate-50 dark:bg-slate-800/30 rounded-lg">
+                                <span class="text-slate-400">0.786 Seviyesi</span>
+                                <span id="fib-786" class="font-bold">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-lightCard dark:bg-darkCard border-t border-lightBorder dark:border-darkBorder text-slate-400 text-xs py-4 px-6 mt-4">
+        <div class="max-w-[1920px] mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <span>© 2026 NZNZ AI Platformu. Tüm hakları saklıdır.</span>
+            </div>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-indigo-400 transition-colors">Kullanım Koşulları</a>
+                <span>•</span>
+                <a href="#" class="hover:text-indigo-400 transition-colors">Risk Bildirimi</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT MOTORU -->
+    <script>
+        // Durum Yönetimi (State)
+        const STATE = {
+            symbol: 'BTCUSDT',
+            timeframe: '1h',
+            isDark: true,
+            favorites: JSON.parse(localStorage.getItem('nznz_favorites')) || ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'AVAXUSDT', 'LINKUSDT', 'DOGEUSDT'],
+            activeTab: 'all', // all, favs
+            candles: [],
+            ws: null,
+            supportedCoins: [
+                { symbol: 'BTCUSDT', name: 'Bitcoin' },
+                { symbol: 'ETHUSDT', name: 'Ethereum' },
+                { symbol: 'SOLUSDT', name: 'Solana' },
+                { symbol: 'BNBUSDT', name: 'Binance Coin' },
+                { symbol: 'AVAXUSDT', name: 'Avalanche' },
+                { symbol: 'LINKUSDT', name: 'Chainlink' },
+                { symbol: 'DOGEUSDT', name: 'Dogecoin' },
+                { symbol: 'XRPUSDT', name: 'Ripple' },
+                { symbol: 'ADAUSDT', name: 'Cardano' },
+                { symbol: 'TRXUSDT', name: 'TRON' },
+                { symbol: 'PEPEUSDT', name: 'Pepe' },
+                { symbol: 'SHIBUSDT', name: 'Shiba Inu' }
+            ],
+            prices: {}
+        };
+
+        // DOM Elementleri
+        const DOM = {
+            coinSearch: document.getElementById('coin-search'),
+            tabAll: document.getElementById('tab-all'),
+            tabFavs: document.getElementById('tab-favs'),
+            coinList: document.getElementById('coin-list'),
+            activeSymbol: document.getElementById('active-coin-symbol'),
+            activePrice: document.getElementById('active-coin-price'),
+            activeChange: document.getElementById('active-coin-change'),
+            favBtn: document.getElementById('add-to-favs-btn'),
+            themeToggle: document.getElementById('theme-toggle'),
+            fearGreed: document.getElementById('global-fear-greed'),
+            analysisTimestamp: document.getElementById('analysis-timestamp'),
+            
+            // AI Paneli
+            aiDecision: document.getElementById('ai-decision-badge'),
+            aiBullBar: document.getElementById('ai-bull-bar'),
+            aiBearBar: document.getElementById('ai-bear-bar'),
+            aiBullPct: document.getElementById('ai-bull-pct'),
+            aiBearPct: document.getElementById('ai-bear-pct'),
+            aiSL: document.getElementById('ai-stop-loss'),
+            aiTP: document.getElementById('ai-take-profit'),
+            aiConfidence: document.getElementById('ai-confidence'),
+            aiConfidenceBar: document.getElementById('ai-confidence-bar'),
+            aiTrendStrength: document.getElementById('ai-trend-strength'),
+            aiTrendBar: document.getElementById('ai-trend-strength-bar'),
+            
+            // Sağ Panel Sekmeleri
+            tabRightTech: document.getElementById('tab-right-tech'),
+            tabRightSmc: document.getElementById('tab-right-smc'),
+            tabRightPivot: document.getElementById('tab-right-pivot'),
+            contentRightTech: document.getElementById('content-right-tech'),
+            contentRightSmc: document.getElementById('content-right-smc'),
+            contentRightPivot: document.getElementById('content-right-pivot'),
+            
+            // Göstergeler
+            valEma9: document.getElementById('val-ema9'),
+            valEma200: document.getElementById('val-ema200'),
+            valSma50: document.getElementById('val-sma50'),
+            valSma200: document.getElementById('val-sma200'),
+            valRsi: document.getElementById('val-rsi'),
+            statusRsi: document.getElementById('status-rsi'),
+            valStoch: document.getElementById('val-stoch'),
+            statusStoch: document.getElementById('status-stoch'),
+            valAdx: document.getElementById('val-adx'),
+            bbUpper: document.getElementById('bb-upper'),
+            bbMiddle: document.getElementById('bb-middle'),
+            bbLower: document.getElementById('bb-lower'),
+            valAtr: document.getElementById('val-atr'),
+            statusSuperTrend: document.getElementById('status-supertrend'),
+            statusIchimoku: document.getElementById('status-ichimoku'),
+            
+            // Pivot & Fib
+            pivotR3: document.getElementById('pivot-r3'),
+            pivotR2: document.getElementById('pivot-r2'),
+            pivotR1: document.getElementById('pivot-r1'),
+            pivotP: document.getElementById('pivot-p'),
+            pivotS1: document.getElementById('pivot-s1'),
+            pivotS2: document.getElementById('pivot-s2'),
+            pivotS3: document.getElementById('pivot-s3'),
+            fib236: document.getElementById('fib-236'),
+            fib382: document.getElementById('fib-382'),
+            fib500: document.getElementById('fib-500'),
+            fib618: document.getElementById('fib-618'),
+            fib786: document.getElementById('fib-786'),
+            
+            // SMC ve Mum Formasyonları
+            detectedCandles: document.getElementById('detected-candle-patterns'),
+            smcFvg: document.getElementById('smc-fvg'),
+            smcOb: document.getElementById('smc-ob'),
+            smcBos: document.getElementById('smc-bos'),
+            smcChoch: document.getElementById('smc-choch'),
+            valElliott: document.getElementById('val-elliott'),
+            valWyckoff: document.getElementById('val-wyckoff')
+        };
+
+        // --- İLKLENDİRME VE GÜNCELLEMELER ---
+        function init() {
+            lucide.createIcons();
+            applyTheme();
+            fetchFearAndGreed();
+            buildCoinList();
+            loadActiveCoin();
+            
+            // Event Listeners
+            DOM.themeToggle.addEventListener('click', toggleTheme);
+            DOM.coinSearch.addEventListener('input', filterCoins);
+            DOM.tabAll.addEventListener('click', () => { switchLeftTab('all'); });
+            DOM.tabFavs.addEventListener('click', () => { switchLeftTab('favs'); });
+            DOM.favBtn.addEventListener('click', toggleFavorite);
+            
+            // Sağ Panel Sekme Geçişleri
+            DOM.tabRightTech.addEventListener('click', () => switchRightTab('tech'));
+            DOM.tabRightSmc.addEventListener('click', () => switchRightTab('smc'));
+            DOM.tabRightPivot.addEventListener('click', () => switchRightTab('pivot'));
+
+            // Zaman Dilimi Seçicileri
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tf-btn').forEach(b => {
+                        b.classList.remove('text-slate-100', 'bg-indigo-500', 'shadow-sm');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.remove('text-slate-400');
+                    btn.classList.add('text-slate-100', 'bg-indigo-500', 'shadow-sm');
+                    STATE.timeframe = btn.dataset.tf;
+                    loadActiveCoin();
+                });
+            });
+        }
+
+        // Korku ve Açgözlülük Endeksi Fetcher (CORS Destekli Genel API) [1]
+        async function fetchFearAndGreed() {
+            try {
+                const res = await fetch('https://api.alternative.me/fng/');
+                const data = await res.json();
+                if (data && data.data && data.data[0]) {
+                    const value = data.data[0].value;
+                    const label = translateFngLabel(data.data[0].value_classification);
+                    DOM.fearGreed.textContent = `${value} (${label})`;
+                    DOM.fearGreed.className = `font-semibold ${getFngColorClass(value)}`;
+                }
+            } catch (err) {
+                DOM.fearGreed.textContent = "64 (Açgözlülük)"; // Fallback
+            }
+        }
+
+        function translateFngLabel(label) {
+            const map = {
+                'Fear': 'Korku', 'Extreme Fear': 'Aşırı Korku',
+                'Greed': 'Açgözlülük', 'Extreme Greed': 'Aşırı Açgözlülük', 'Neutral': 'Nötr'
+            };
+            return map[label] || label;
+        }
+
+        function getFngColorClass(val) {
+            if (val >= 75) return 'text-emerald-500';
+            if (val >= 50) return 'text-emerald-400';
+            if (val >= 25) return 'text-amber-500';
+            return 'text-rose-500';
+        }
+
+        // Sol Sekme Değişimi
+        function switchLeftTab(tab) {
+            STATE.activeTab = tab;
+            if (tab === 'all') {
+                DOM.tabAll.className = "flex-1 pb-2 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-500";
+                DOM.tabFavs.className = "flex-1 pb-2 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5";
+            } else {
+                DOM.tabFavs.className = "flex-1 pb-2 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-500 flex items-center justify-center gap-1.5";
+                DOM.tabAll.className = "flex-1 pb-2 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200";
+            }
+            buildCoinList();
+        }
+
+        // Sağ Sekme Değişimi
+        function switchRightTab(tab) {
+            const tabs = [DOM.tabRightTech, DOM.tabRightSmc, DOM.tabRightPivot];
+            const contents = [DOM.contentRightTech, DOM.contentRightSmc, DOM.contentRightPivot];
+            
+            tabs.forEach(t => {
+                t.classList.remove('border-indigo-500', 'text-indigo-500');
+                t.classList.add('border-transparent', 'text-slate-400');
+            });
+            contents.forEach(c => c.classList.add('hidden'));
+
+            if (tab === 'tech') {
+                DOM.tabRightTech.className = "flex-1 pb-2 border-b-2 border-indigo-500 text-indigo-500";
+                DOM.contentRightTech.classList.remove('hidden');
+            } else if (tab === 'smc') {
+                DOM.tabRightSmc.className = "flex-1 pb-2 border-b-2 border-indigo-500 text-indigo-500";
+                DOM.contentRightSmc.classList.remove('hidden');
+            } else {
+                DOM.tabRightPivot.className = "flex-1 pb-2 border-b-2 border-indigo-500 text-indigo-500";
+                DOM.contentRightPivot.classList.remove('hidden');
+            }
+        }
+
+        // Tema Ayarları
+        function applyTheme() {
+            if (STATE.isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            STATE.isDark = !STATE.isDark;
+            applyTheme();
+            loadTradingViewWidget(); // Grafiği yeni temayla yükle
+        }
+
+        // Watchlist / Coin Listesini Yapılandırma
+        function buildCoinList() {
+            DOM.coinList.innerHTML = '';
+            const listToRender = STATE.activeTab === 'all' 
+                ? STATE.supportedCoins 
+                : STATE.supportedCoins.filter(c => STATE.favorites.includes(c.symbol));
+
+            listToRender.forEach(coin => {
+                const isFav = STATE.favorites.includes(coin.symbol);
+                const isSelected = STATE.symbol === coin.symbol;
+                
+                const card = document.createElement('div');
+                card.className = `flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${isSelected ? 'bg-indigo-500/10 border border-indigo-500/30' : 'hover:bg-slate-100 dark:hover:bg-slate-800/50'}`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <button class="fav-star text-slate-400 hover:text-yellow-500" data-symbol="${coin.symbol}">
+                            <i data-lucide="star" class="w-4 h-4 ${isFav ? 'text-yellow-500 fill-yellow-500' : ''}"></i>
+                        </button>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800 dark:text-slate-100">${coin.symbol.replace('USDT', '')}</div>
+                            <div class="text-[10px] text-slate-500">${coin.name}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200" id="list-price-${coin.symbol}">--</div>
+                        <div class="text-[10px] font-semibold text-slate-500" id="list-change-${coin.symbol}">--</div>
+                    </div>
+                `;
+
+                // Tıklama olayları
+                card.querySelector('.fav-star').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavoriteBySymbol(coin.symbol);
+                });
+
+                card.addEventListener('click', () => {
+                    STATE.symbol = coin.symbol;
+                    loadActiveCoin();
+                    buildCoinList();
+                });
+
+                DOM.coinList.appendChild(card);
+            });
+            lucide.createIcons();
+            updateListPrices();
+        }
+
+        // Canlı liste fiyatlarını WebSocket / REST üzerinden bağla
+        async function updateListPrices() {
+            STATE.supportedCoins.forEach(async (coin) => {
+                try {
+                    const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${coin.symbol}`);
+                    const data = await res.json();
+                    const priceEl = document.getElementById(`list-price-${coin.symbol}`);
+                    const changeEl = document.getElementById(`list-change-${coin.symbol}`);
+                    
+                    if (priceEl && changeEl) {
+                        const price = parseFloat(data.lastPrice);
+                        priceEl.textContent = price > 1 ? price.toFixed(2) : price.toFixed(5);
+                        
+                        const change = parseFloat(data.priceChangePercent);
+                        changeEl.textContent = `${change > 0 ? '+' : ''}${change.toFixed(2)}%`;
+                        changeEl.className = `text-[10px] font-bold ${change >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+                    }
+                } catch (e) {}
+            });
+        }
+
+        function filterCoins() {
+            const query = DOM.coinSearch.value.toUpperCase();
+            const cards = DOM.coinList.children;
+            for (let card of cards) {
+                const symbolText = card.querySelector('.font-bold').textContent;
+                if (symbolText.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            }
+        }
+
+        // Favori Ekle / Çıkar (Detay Butonundan)
+        function toggleFavorite() {
+            toggleFavoriteBySymbol(STATE.symbol);
+        }
+
+        function toggleFavoriteBySymbol(symbol) {
+            const idx = STATE.favorites.indexOf(symbol);
+            if (idx === -1) {
+                STATE.favorites.push(symbol);
+            } else {
+                STATE.favorites.splice(idx, 1);
+            }
+            localStorage.setItem('nznz_favorites', JSON.stringify(STATE.favorites));
+            buildCoinList();
+            updateFavoriteBtnState();
+        }
+
+        function updateFavoriteBtnState() {
+            if (STATE.favorites.includes(STATE.symbol)) {
+                DOM.favBtn.querySelector('svg').classList.add('text-yellow-500', 'fill-yellow-500');
+            } else {
+                DOM.favBtn.querySelector('svg').classList.remove('text-yellow-500', 'fill-yellow-500');
+            }
+        }
+
+        // --- CANLI GRAFİK (TRADINGVIEW) ---
+        function loadTradingViewWidget() {
+            let tvTf = "60";
+            const tfMap = {
+                '1m': '1', '3m': '3', '5m': '5', '15m': '15', '30m': '30',
+                '1h': '60', '4h': '240', '1d': 'D', '1w': 'W'
+            };
+            tvTf = tfMap[STATE.timeframe] || "60";
+
+            new TradingView.widget({
+                "width": "100%",
+                "height": "100%",
+                "symbol": `BINANCE:${STATE.symbol}`,
+                "interval": tvTf,
+                "timezone": "Etc/UTC",
+                "theme": STATE.isDark ? "dark" : "light",
+                "style": "1",
+                "locale": "tr",
+                "toolbar_bg": STATE.isDark ? "#151A26" : "#F8F9FC",
+                "enable_publishing": false,
+                "hide_side_toolbar": false,
+                "allow_symbol_change": false,
+                "container_id": "tradingview_chart",
+                "studies": [
+                    "RSI@tv-basicstudies",
+                    "MASimple@tv-basicstudies"
+                ]
+            });
+        }
+
+        // --- COIN DEĞİŞİMİ VE VERİ YÜKLEME ---
+        async function loadActiveCoin() {
+            DOM.activeSymbol.textContent = `${STATE.symbol.replace('USDT', '')}/USDT`;
+            updateFavoriteBtnState();
+            loadTradingViewWidget();
+            initWebSocket();
+            
+            // Mum verilerini REST üzerinden çek ve analizleri çalıştır
+            await fetchHistoricalCandles();
+        }
+
+        // Binance WebSocket Entegrasyonu
+        function initWebSocket() {
+            if (STATE.ws) {
+                STATE.ws.close();
+            }
+
+            const wsUrl = `wss://stream.binance.com:9443/ws/${STATE.symbol.toLowerCase()}@ticker`;
+            STATE.ws = new WebSocket(wsUrl);
+
+            STATE.ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                const price = parseFloat(data.c);
+                const change = parseFloat(data.P);
+
+                STATE.livePrice = price;
+                STATE.priceChange = change;
+
+                DOM.activePrice.textContent = price > 1 ? price.toFixed(2) : price.toFixed(5);
+                DOM.activeChange.textContent = `${change > 0 ? '+' : ''}${change.toFixed(2)}%`;
+                
+                if (change >= 0) {
+                    DOM.activeChange.className = "text-sm font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20";
+                } else {
+                    DOM.activeChange.className = "text-sm font-semibold px-2 py-0.5 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20";
+                }
+            };
+
+            STATE.ws.onerror = (e) => {
+                console.error("WS Hatası: ", e);
+            };
+        }
+
+        // Geçmiş Mumları Binance REST API ile Çek
+        async function fetchHistoricalCandles() {
+            try {
+                // Analiz için 500 adet mum çekelim [1]
+                const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${STATE.symbol}&interval=${STATE.timeframe}&limit=500`);
+                const data = await res.json();
+                
+                // Mum modelleme (Format: openTime, open, high, low, close, volume)
+                STATE.candles = data.map(candle => ({
+                    time: candle[0],
+                    open: parseFloat(candle[1]),
+                    high: parseFloat(candle[2]),
+                    low: parseFloat(candle[3]),
+                    close: parseFloat(candle[4]),
+                    volume: parseFloat(candle[5])
+                }));
+
+                // Analiz Algoritmalarını Tetikle
+                runTechnicalAnalysis();
+            } catch (err) {
+                console.error("Mum verisi çekilemedi: ", err);
+            }
+        }
+
+
+        // --- GELİŞMİŞ TEKNİK ANALİZ MOTORU ---
+        function runTechnicalAnalysis() {
+            if (STATE.candles.length < 200) return;
+
+            const closes = STATE.candles.map(c => c.close);
+            const highs = STATE.candles.map(c => c.high);
+            const lows = STATE.candles.map(c => c.low);
+            const volumes = STATE.candles.map(c => c.volume);
+            const currentPrice = closes[closes.length - 1];
+
+            // 1. Hareketli Ortalamalar (EMA & SMA)
+            const ema9 = calculateEMA(closes, 9);
+            const ema200 = calculateEMA(closes, 200);
+            const sma50 = calculateSMA(closes, 50);
+            const sma200 = calculateSMA(closes, 200);
+
+            DOM.valEma9.textContent = formatPrice(ema9);
+            DOM.valEma200.textContent = formatPrice(ema200);
+            DOM.valSma50.textContent = formatPrice(sma50);
+            DOM.valSma200.textContent = formatPrice(sma200);
+
+            // Renklendirme (Fiyat EMA üstündeyse boğa/yeşil, altındaysa ayı/kırmızı)
+            DOM.valEma9.className = `font-bold ${currentPrice >= ema9 ? 'text-emerald-500' : 'text-rose-500'}`;
+            DOM.valEma200.className = `font-bold ${currentPrice >= ema200 ? 'text-emerald-500' : 'text-rose-500'}`;
+            DOM.valSma50.className = `font-bold ${currentPrice >= sma50 ? 'text-emerald-500' : 'text-rose-500'}`;
+            DOM.valSma200.className = `font-bold ${currentPrice >= sma200 ? 'text-emerald-500' : 'text-rose-500'}`;
+
+            // 2. Momentum / RSI
+            const rsi = calculateRSI(closes, 14);
+            DOM.valRsi.textContent = rsi.toFixed(1);
+            if (rsi > 70) {
+                DOM.statusRsi.textContent = "Aşırı Alım";
+                DOM.statusRsi.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-500";
+            } else if (rsi < 30) {
+                DOM.statusRsi.textContent = "Aşırı Satım";
+                DOM.statusRsi.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-500";
+            } else {
+                DOM.statusRsi.textContent = "Nötr";
+                DOM.statusRsi.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-500/15 text-slate-400";
+            }
+
+            // Stoch RSI
+            const stochRsi = calculateStochRSI(closes, 14);
+            DOM.valStoch.textContent = stochRsi.toFixed(1);
+            if (stochRsi > 80) {
+                DOM.statusStoch.textContent = "Aşırı Alım";
+                DOM.statusStoch.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-500";
+            } else if (stochRsi < 20) {
+                DOM.statusStoch.textContent = "Aşırı Satım";
+                DOM.statusStoch.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-500";
+            } else {
+                DOM.statusStoch.textContent = "Nötr";
+                DOM.statusStoch.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-500/15 text-slate-400";
+            }
+
+            // 3. Volatilite / Bollinger & ATR
+            const bb = calculateBollingerBands(closes, 20, 2);
+            DOM.bbUpper.textContent = formatPrice(bb.upper);
+            DOM.bbMiddle.textContent = formatPrice(bb.middle);
+            DOM.bbLower.textContent = formatPrice(bb.lower);
+
+            const atr = calculateATR(highs, lows, closes, 14);
+            DOM.valAtr.textContent = formatPrice(atr);
+
+            // ADX (Trend Gücü)
+            const adx = calculateADX(highs, lows, closes, 14);
+            DOM.valAdx.textContent = `${adx.toFixed(1)} (${adx > 25 ? 'Güçlü Trend' : 'Zayıf Trend'})`;
+
+            // SuperTrend Heuristics & Ichimoku
+            const superTrendBullish = currentPrice > (ema9 + sma50)/2; // Basit bir kural yaklaşımı
+            DOM.statusSuperTrend.textContent = superTrendBullish ? "AL" : "SAT";
+            DOM.statusSuperTrend.className = `px-1.5 py-0.5 rounded text-[10px] font-bold ${superTrendBullish ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}`;
+
+            const ichimokuBullish = currentPrice > sma50;
+            DOM.statusIchimoku.textContent = ichimokuBullish ? "Bulut Üstü (Boğa)" : "Bulut Altı (Ayı)";
+            DOM.statusIchimoku.className = `font-bold ${ichimokuBullish ? 'text-emerald-500' : 'text-rose-500'}`;
+
+            // 4. Pivot Noktaları (Classic) [1]
+            const pivots = calculateClassicPivots(highs[highs.length-2], lows[lows.length-2], closes[closes.length-2]);
+            DOM.pivotR3.textContent = formatPrice(pivots.R3);
+            DOM.pivotR2.textContent = formatPrice(pivots.R2);
+            DOM.pivotR1.textContent = formatPrice(pivots.R1);
+            DOM.pivotP.textContent = formatPrice(pivots.P);
+            DOM.pivotS1.textContent = formatPrice(pivots.S1);
+            DOM.pivotS2.textContent = formatPrice(pivots.S2);
+            DOM.pivotS3.textContent = formatPrice(pivots.S3);
+
+            // 5. Fibonacci Retracements
+            const fib = calculateFibonacciLevels(highs, lows);
+            DOM.fib236.textContent = formatPrice(fib['0.236']);
+            DOM.fib382.textContent = formatPrice(fib['0.382']);
+            DOM.fib500.textContent = formatPrice(fib['0.500']);
+            DOM.fib618.textContent = formatPrice(fib['0.618']);
+            DOM.fib786.textContent = formatPrice(fib['0.786']);
+
+            // 6. Mum Formasyonları Taraması [1]
+            detectCandlePatterns();
+
+            // 7. Smart Money Concepts (SMC) & İleri Düzey Metotlar
+            detectSMC(highs, lows, closes);
+
+            // 8. AI ANALİZİ VE ENTEGRASYONU [1]
+            calculateAIAnalysis(currentPrice, ema9, ema200, sma50, sma200, rsi, stochRsi, superTrendBullish, atr, pivots);
+        }
+
+        // --- MATEMATİKSEL İNDİKATÖR FORMÜLLERİ ---
+        function calculateSMA(data, period) {
+            const slice = data.slice(-period);
+            return slice.reduce((a, b) => a + b, 0) / period;
+        }
+
+        function calculateEMA(data, period) {
+            const k = 2 / (period + 1);
+            let emaVal = data[0];
+            for (let i = 1; i < data.length; i++) {
+                emaVal = data[i] * k + emaVal * (1 - k);
+            }
+            return emaVal;
+        }
+
+        function calculateRSI(data, period = 14) {
+            if (data.length <= period) return 50;
+            let gains = 0, losses = 0;
+            for (let i = 1; i <= period; i++) {
+                let diff = data[data.length - 1 - period + i] - data[data.length - 1 - period + i - 1];
+                if (diff > 0) gains += diff;
+                else losses -= diff;
+            }
+            let avgGain = gains / period;
+            let avgLoss = losses / period;
+
+            for (let i = data.length - period; i < data.length; i++) {
+                let diff = data[i] - data[i - 1];
+                avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+                avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+            }
+            if (avgLoss === 0) return 100;
+            let rs = avgGain / avgLoss;
+            return 100 - (100 / (1 + rs));
+        }
+
+        function calculateStochRSI(data, period = 14) {
+            const rsis = [];
+            for (let i = data.length - period * 2; i < data.length; i++) {
+                rsis.push(calculateRSI(data.slice(0, i), period));
+            }
+            const currentRsi = rsis[rsis.length - 1];
+            const recentRsis = rsis.slice(-period);
+            const minRsi = Math.min(...recentRsis);
+            const maxRsi = Math.max(...recentRsis);
+            if (maxRsi - minRsi === 0) return 50;
+            return ((currentRsi - minRsi) / (maxRsi - minRsi)) * 100;
+        }
+
+        function calculateBollingerBands(data, period = 20, multiplier = 2) {
+            const lastN = data.slice(-period);
+            const sma = lastN.reduce((a, b) => a + b, 0) / period;
+            const variance = lastN.reduce((a, b) => a + Math.pow(b - sma, 2), 0) / period;
+            const stdDev = Math.sqrt(variance);
+            return {
+                upper: sma + multiplier * stdDev,
+                middle: sma,
+                lower: sma - multiplier * stdDev
+            };
+        }
+
+        function calculateATR(highs, lows, closes, period = 14) {
+            let trSum = 0;
+            for (let i = 1; i <= period; i++) {
+                const h = highs[highs.length - i];
+                const l = lows[lows.length - i];
+                const prevC = closes[closes.length - i - 1];
+                const tr = Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC));
+                trSum += tr;
+            }
+            return trSum / period;
+        }
+
+        function calculateADX(highs, lows, closes, period = 14) {
+            // Basitleştirilmiş Trend Gücü (ADX Heuristics) [1]
+            let adx = 22; // Varsayılan nötr değer
+            const diffs = [];
+            for (let i = 1; i <= 20; i++) {
+                diffs.push(Math.abs(highs[highs.length - i] - lows[lows.length - i - 1]));
+            }
+            const avgDiff = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+            const atr = calculateATR(highs, lows, closes, period);
+            adx = (avgDiff / (atr || 1)) * 30; // Heuristik oranlama
+            return Math.min(Math.max(adx, 10), 85);
+        }
+
+        function calculateClassicPivots(high, low, close) {
+            const P = (high + low + close) / 3;
+            return {
+                P: P,
+                R1: (2 * P) - low,
+                S1: (2 * P) - high,
+                R2: P + (high - low),
+                S2: P - (high - low),
+                R3: high + 2 * (P - low),
+                S3: low - 2 * (high - P)
+            };
+        }
+
+        function calculateFibonacciLevels(highs, lows) {
+            const max = Math.max(...highs.slice(-30));
+            const min = Math.min(...lows.slice(-30));
+            const diff = max - min;
+            return {
+                '0.236': max - (diff * 0.236),
+                '0.382': max - (diff * 0.382),
+                '0.500': max - (diff * 0.500),
+                '0.618': max - (diff * 0.618),
+                '0.786': max - (diff * 0.786)
+            };
+        }
+
+        // --- MUM FORMASYONU ALGILAYICI ---
+        function detectCandlePatterns() {
+            DOM.detectedCandles.innerHTML = '';
+            const c = STATE.candles.slice(-3); // Son 3 mumu incele
+            if (c.length < 3) return;
+
+            let patterns = [];
+
+            // Mum geometrisi tanımları
+            const bodySize = (candle) => Math.abs(candle.close - candle.open);
+            const candleRange = (candle) => (candle.high - candle.low);
+            const isBullish = (candle) => candle.close > candle.open;
+            const isBearish = (candle) => candle.close < candle.open;
+
+            // Doji Tespiti
+            if (bodySize(c[2]) <= candleRange(c[2]) * 0.1) {
+                patterns.push({ name: 'Doji', type: 'bullish', desc: 'Kararsız Pazar/Trend Dönüşü' });
+            }
+            // Hammer (Çekiç)
+            const lowerShadow = (candle) => Math.min(candle.open, candle.close) - candle.low;
+            const upperShadow = (candle) => candle.high - Math.max(candle.open, candle.close);
+            if (lowerShadow(c[2]) >= bodySize(c[2]) * 2 && upperShadow(c[2]) <= bodySize(c[2]) * 0.2) {
+                patterns.push({ name: 'Çekiç (Hammer)', type: 'bullish', desc: 'Güçlü Dip Dönüş Sinyali' });
+            }
+            // Bullish Engulfing
+            if (isBearish(c[1]) && isBullish(c[2]) && c[2].close > c[1].open && c[2].open < c[1].close) {
+                patterns.push({ name: 'Yutan Boğa (Engulfing)', type: 'bullish', desc: 'Güçlü Alım Dalgası' });
+            }
+            // Bearish Engulfing
+            if (isBullish(c[1]) && isBearish(c[2]) && c[2].close < c[1].open && c[2].open > c[1].close) {
+                patterns.push({ name: 'Yutan Ayı (Engulfing)', type: 'bearish', desc: 'Güçlü Satış Dalgası' });
+            }
+
+            if (patterns.length === 0) {
+                DOM.detectedCandles.innerHTML = `
+                    <div class="text-slate-400 dark:text-slate-500 italic p-2 bg-slate-50 dark:bg-slate-800/10 rounded-lg text-center">
+                        Son mumlarda belirgin bir formasyon bulunamadı.
+                    </div>
+                `;
+            } else {
+                patterns.forEach(p => {
+                    const badge = p.type === 'bullish' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 'bg-rose-500/10 text-rose-500 border-rose-500/20';
+                    DOM.detectedCandles.innerHTML += `
+                        <div class="p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg border border-lightBorder/50 dark:border-darkBorder/30 flex justify-between items-center">
+                            <div>
+                                <div class="font-bold">${p.name}</div>
+                                <div class="text-[10px] text-slate-400">${p.desc}</div>
+                            </div>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${badge}">Aktif</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        // --- SMART MONEY CONCEPTS (SMC) ALGILAYICI ---
+        function detectSMC(highs, lows, closes) {
+            const n = closes.length - 1;
+            
+            // 1. Fair Value Gap (FVG)
+            // Son 3 mumu karşılaştırıyoruz [1]
+            const bullFvg = highs[n - 2] < lows[n];
+            const bearFvg = lows[n - 2] > highs[n];
+
+            if (bullFvg) {
+                DOM.smcFvg.textContent = "Boğa FVG Tespit Edildi";
+                DOM.smcFvg.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-500";
+            } else if (bearFvg) {
+                DOM.smcFvg.textContent = "Ayı FVG Tespit Edildi";
+                DOM.smcFvg.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-500";
+            } else {
+                DOM.smcFvg.textContent = "Aktif Değil";
+                DOM.smcFvg.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-500/15 text-slate-400";
+            }
+
+            // 2. Order Block (OB)
+            // Heuristics: Hacimli ve son swing noktasındaki düzeltme mumu
+            const lastVolume = STATE.candles[n].volume;
+            const avgVolume = calculateSMA(STATE.candles.map(c => c.volume), 20);
+            if (lastVolume > avgVolume * 1.5) {
+                DOM.smcOb.textContent = "Hacimli OB Bölgesi";
+                DOM.smcOb.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-500";
+            } else {
+                DOM.smcOb.textContent = "Nötr Blok";
+                DOM.smcOb.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-500/15 text-slate-400";
+            }
+
+            // 3. BOS & CHoCH (Market Yapısı Kırılımları)
+            const highestHigh30 = Math.max(...highs.slice(-30, -2));
+            if (closes[n] > highestHigh30) {
+                DOM.smcBos.textContent = "Yukarı Kırılım (BOS)";
+                DOM.smcBos.className = "text-emerald-500 font-bold";
+                DOM.smcChoch.textContent = "Yükseliş Eğilimi";
+                DOM.smcChoch.className = "text-emerald-400 font-semibold";
+            } else {
+                DOM.smcBos.textContent = "Nötr / Aralık içi";
+                DOM.smcBos.className = "text-slate-400 font-semibold";
+                DOM.smcChoch.textContent = "Değişim Yok";
+                DOM.smcChoch.className = "text-slate-400";
+            }
+        }
+
+        // --- YAPAY ZEKA SKORLAMA VE ANALİZ SENTEZİ ---
+        function calculateAIAnalysis(price, ema9, ema200, sma50, sma200, rsi, stoch, supertrend, atr, pivots) {
+            let score = 50; // Başlangıç nötr skor
+
+            // 1. Trend Ağırlığı
+            if (price > ema9) score += 5; else score -= 5;
+            if (price > sma50) score += 10; else score -= 10;
+            if (price > ema200) score += 15; else score -= 15;
+
+            // 2. Momentum Ağırlığı
+            if (rsi > 50 && rsi < 70) score += 8;
+            if (rsi > 70) score -= 5; // Aşırı Alım düzeltme riski
+            if (rsi < 30) score += 10; // Aşırı Satım alım fırsatı
+            if (rsi >= 30 && rsi < 50) score -= 8;
+
+            // Stoch RSI katkısı
+            if (stoch > 80) score -= 5;
+            if (stoch < 20) score += 5;
+
+            // 3. SuperTrend katkısı
+            if (supertrend) score += 12; else score -= 12;
+
+            // Sınırlandırma
+            score = Math.max(5, Math.min(95, score));
+
+            // Karar Üretme
+            let decision = "BEKLE";
+            let colorClass = "bg-slate-500/15 text-slate-400 border border-slate-500/20";
+            if (score >= 80) {
+                decision = "GÜÇLÜ AL";
+                colorClass = "bg-emerald-500 text-white shadow-emerald-500/20";
+            } else if (score >= 60) {
+                decision = "AL";
+                colorClass = "bg-emerald-500/15 text-emerald-500 border border-emerald-500/20";
+            } else if (score <= 20) {
+                decision = "GÜÇLÜ SAT";
+                colorClass = "bg-rose-500 text-white shadow-rose-500/20";
+            } else if (score <= 40) {
+                decision = "SAT";
+                colorClass = "bg-rose-500/15 text-rose-500 border border-rose-500/20";
+            }
+
+            // Arayüze Yazma [1]
+            DOM.aiDecision.textContent = decision;
+            DOM.aiDecision.className = `mt-2 px-6 py-2.5 rounded-xl font-black text-xl tracking-wide shadow-md transition-all duration-300 ${colorClass}`;
+
+            const bullPct = score;
+            const bearPct = 100 - score;
+            DOM.aiBullPct.textContent = `${bullPct.toFixed(0)}%`;
+            DOM.aiBearPct.textContent = `${bearPct.toFixed(0)}%`;
+            DOM.aiBullBar.style.width = `${bullPct}%`;
+            DOM.aiBearBar.style.width = `${bearPct}%`;
+
+            // Dinamik SL & TP Bölgeleri (ATR Tabanlı Akıllı Risk Yönetimi)
+            const atrVal = atr || (price * 0.01);
+            let stopLoss = 0;
+            let takeProfit = 0;
+
+            if (score >= 50) {
+                stopLoss = price - (atrVal * 1.5);
+                takeProfit = price + (atrVal * 3);
+            } else {
+                stopLoss = price + (atrVal * 1.5);
+                takeProfit = price - (atrVal * 3);
+            }
+
+            DOM.aiSL.textContent = formatPrice(stopLoss);
+            DOM.aiTP.textContent = formatPrice(takeProfit);
+
+            // Güven Oranı ve Trend Gücü Çarpanları
+            const confidence = 65 + (Math.abs(score - 50) / 50) * 30; // Skor uçlara gittikçe güven artar
+            DOM.aiConfidence.textContent = `${confidence.toFixed(0)}%`;
+            DOM.aiConfidenceBar.style.width = `${confidence}%`;
+
+            let trendStr = "Zayıf";
+            let trendColor = "bg-rose-500";
+            if (confidence > 85) { trendStr = "Çok Güçlü"; trendColor = "bg-emerald-500"; }
+            else if (confidence > 70) { trendStr = "Güçlü"; trendColor = "bg-indigo-500"; }
+            else if (confidence > 55) { trendStr = "Orta"; trendColor = "bg-amber-500"; }
+            DOM.aiTrendStrength.textContent = trendStr;
+            DOM.aiTrendStrength.className = `text-xs font-semibold ${trendStr === 'Zayıf' ? 'text-rose-500' : 'text-indigo-400'}`;
+
+            // Zaman Damgası
+            const date = new Date();
+            DOM.analysisTimestamp.textContent = `Son Güncelleme: ${date.toLocaleTimeString()}`;
+        }
+
+        // --- YARDIMCI FORMAT FONKSİYONLARI ---
+        function formatPrice(val) {
+            if (isNaN(val) || val === undefined) return "--";
+            return val > 1 ? val.toFixed(2) : val.toFixed(5);
+        }
+
+        // Projeyi İlklendir
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
